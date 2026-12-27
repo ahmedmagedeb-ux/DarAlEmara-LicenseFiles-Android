@@ -1,3 +1,4 @@
+
 name: Build Files License APK
 
 on:
@@ -7,9 +8,13 @@ on:
       - 'Files-License-Android-Project.zip'
       - '.github/workflows/build-apk.yml'
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,6 +27,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools,platforms;android-35,build-tools;35.0.0'
 
       - name: Extract Android project
         run: |
@@ -35,7 +42,7 @@ jobs:
 
       - name: Build debug APK
         working-directory: android-src
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon --stacktrace assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -43,3 +50,4 @@ jobs:
           name: Files-License-APK
           path: android-src/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 30
